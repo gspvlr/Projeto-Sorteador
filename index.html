@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071426" />
+  <meta
+    name="description"
+    content="Sorteador especial de cesta para o Dia dos Pais."
+  />
+  <title>Sorteio Dia dos Pais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="background-decoration" aria-hidden="true">
+    <span class="glow glow-one"></span>
+    <span class="glow glow-two"></span>
+    <span class="glow glow-three"></span>
+  </div>
+
+  <main class="page-shell">
+    <header class="hero">
+      <div class="hero-badge">
+        <span class="badge-icon"><i class="fa-solid fa-gift" aria-hidden="true"></i></span>
+        Sorteio especial
+      </div>
+
+      <h1>
+        Cesta de
+        <span>Dia dos Pais</span>
+      </h1>
+
+      <p>
+        Cadastre os participantes e descubra o grande ganhador em uma
+        experiência cheia de suspense.
+      </p>
+    </header>
+
+    <section class="raffle-layout">
+      <article class="panel participants-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Participantes</span>
+            <h2>Quem vai participar?</h2>
+          </div>
+
+          <div class="counter" aria-label="Quantidade de participantes">
+            <strong id="participantCount">0</strong>
+            <span>nomes</span>
+          </div>
+        </div>
+
+        <label class="input-label" for="participantInput">
+          Digite um nome por linha
+        </label>
+
+        <textarea
+          id="participantInput"
+          placeholder="Exemplo:&#10;Carlos Silva&#10;João Oliveira&#10;Marcos Santos"
+          spellcheck="false"
+        ></textarea>
+
+        <div class="input-actions">
+          <button id="exampleButton" class="button button-secondary" type="button">
+            <i class="fa-solid fa-list" aria-hidden="true"></i>
+            <span>Preencher exemplo</span>
+          </button>
+
+          <button id="clearButton" class="button button-ghost" type="button">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            <span>Limpar lista</span>
+          </button>
+        </div>
+
+        <div class="settings">
+          <label class="switch-row" for="removeWinner">
+            <span>
+              <strong>Não repetir ganhadores</strong>
+              <small>Remove o vencedor dos próximos sorteios.</small>
+            </span>
+
+            <input id="removeWinner" type="checkbox" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="history-card">
+          <div class="history-heading">
+            <div>
+              <span class="eyebrow">Resultados</span>
+              <h3>Histórico de ganhadores</h3>
+            </div>
+
+            <button
+              id="clearHistoryButton"
+              class="icon-button"
+              type="button"
+              title="Limpar histórico"
+              aria-label="Limpar histórico"
+            >
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <ol id="winnerHistory" class="winner-history">
+            <li class="empty-history">Nenhum sorteio realizado ainda.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="panel draw-panel">
+        <div class="gift-ribbon" aria-hidden="true"></div>
+
+        <div class="draw-content">
+          <div class="gift-icon" aria-hidden="true">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+
+          <span class="eyebrow">Boa sorte!</span>
+          <h2>Preparado para o sorteio?</h2>
+          <p id="drawMessage">
+            Adicione pelo menos dois participantes para começar.
+          </p>
+
+          <div class="roulette" id="roulette" aria-live="polite">
+            <div class="roulette-shine" aria-hidden="true"></div>
+            <div class="roulette-loading" id="rouletteLoading" aria-hidden="true">
+              <i class="fa-solid fa-circle-notch"></i>
+              <span>Processando participantes</span>
+              <span class="loading-dots"><b></b><b></b><b></b></span>
+            </div>
+            <div class="roulette-name-window">
+              <span id="rouletteName">Aguardando participantes</span>
+            </div>
+          </div>
+
+          <button id="drawButton" class="draw-button" type="button" disabled>
+            <i class="fa-solid fa-shuffle button-spark" aria-hidden="true"></i>
+            <span id="drawButtonText">Realizar sorteio</span>
+            <i class="fa-solid fa-wand-magic-sparkles button-spark" aria-hidden="true"></i>
+          </button>
+
+          <div class="draw-tip">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <p>Os nomes passam em sequência e desaceleram antes do resultado.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+
+  <div
+    id="drawProcessModal"
+    class="draw-process-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawProcessTitle"
+    aria-hidden="true"
+  >
+    <div class="draw-process-backdrop"></div>
+
+    <div class="draw-process-card">
+      <span class="draw-process-orbit orbit-one" aria-hidden="true"></span>
+      <span class="draw-process-orbit orbit-two" aria-hidden="true"></span>
+
+      <div class="draw-process-icon" aria-hidden="true">
+        <i class="fa-solid fa-shuffle"></i>
+      </div>
+
+      <span class="eyebrow">Sorteio em andamento</span>
+      <h2 id="drawProcessTitle">Escolhendo o ganhador</h2>
+
+      <p class="draw-process-description">
+        <span id="drawProcessCount">Participantes carregados</span>
+      </p>
+
+      <div
+        class="roulette draw-process-roulette"
+        id="drawProcessRoulette"
+        aria-live="polite"
+      >
+        <div class="roulette-shine" aria-hidden="true"></div>
+
+        <div
+          class="roulette-loading is-visible"
+          id="drawProcessLoading"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-circle-notch"></i>
+          <span>Analisando nomes</span>
+          <span class="loading-dots"><b></b><b></b><b></b></span>
+        </div>
+
+        <div class="roulette-name-window">
+          <span id="drawProcessName">Preparando sorteio...</span>
+        </div>
+      </div>
+
+      <div class="draw-process-progress" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <p class="draw-process-tip">
+        <i class="fa-solid fa-lock"></i>
+        O resultado será revelado ao final da animação.
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="winnerModal"
+    class="winner-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="winnerTitle"
+    aria-hidden="true"
+  >
+    <div class="modal-backdrop"></div>
+
+    <div class="winner-card">
+      <button
+        id="closeModalButton"
+        class="modal-close"
+        type="button"
+        aria-label="Fechar resultado"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+
+      <div class="winner-crown" aria-hidden="true">
+        <span class="winner-ring ring-one"></span>
+        <span class="winner-ring ring-two"></span>
+        <i class="fa-solid fa-crown"></i>
+      </div>
+      <span class="winner-label">Temos um ganhador!</span>
+      <h2 id="winnerTitle">Parabéns!</h2>
+
+      <div class="winner-name-wrapper">
+        <span id="winnerName">Nome do ganhador</span>
+      </div>
+
+      <p>
+        Você ganhou a cesta especial de Dia dos Pais.
+      </p>
+
+      <button id="drawAgainButton" class="button button-primary" type="button">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+        <span>Sortear novamente</span>
+      </button>
+    </div>
+  </div>
+
+  <audio id="drumSound" preload="auto">
+    <source
+      src="data:audio/wav;base64,UklGRoQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YWAAAAB/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/"
+      type="audio/wav"
+    />
+  </audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
